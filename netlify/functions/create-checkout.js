@@ -1,14 +1,22 @@
-const Stripe = require('stripe');
+import Stripe from 'stripe';
 
-exports.handler = async (event) => {
+export const handler = async (event) => {
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, body: 'Method Not Allowed' };
   }
 
   try {
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-    const { bookingId, title, amount, paymentMethod, customerEmail } = JSON.parse(event.body);
-    const origin = event.headers.origin || 'https://stacafe.netlify.app';
+    const secretKey = process.env.STRIPE_SECRET_KEY;
+    if (!secretKey) {
+      return {
+        statusCode: 500,
+        body: JSON.stringify({ error: 'STRIPE_SECRET_KEY is not configured' }),
+      };
+    }
+
+    const stripe = new Stripe(secretKey);
+    const { bookingId, title, amount, paymentMethod, customerEmail } = JSON.parse(event.body || '{}');
+    const origin = event.headers?.origin || 'https://atucafe.netlify.app';
 
     const methodTypes = paymentMethod === 'paypay' ? ['paypay', 'card'] : ['card'];
 
