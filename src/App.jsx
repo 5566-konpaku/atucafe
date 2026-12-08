@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { supabase } from './lib/supabase';
+import { supabase, describeSupabaseError } from './lib/supabase';
 import {
   Coffee,
   GraduationCap,
@@ -328,7 +328,7 @@ export default function App() {
     });
 
     if (error) {
-      setAuthError(error.message);
+      setAuthError(describeSupabaseError(error));
       return;
     }
 
@@ -344,7 +344,7 @@ export default function App() {
       });
 
       if (profErr) {
-        setAuthError('プロフィール保存エラー: ' + profErr.message);
+        setAuthError('プロフィール保存エラー: ' + describeSupabaseError(profErr));
         return;
       }
 
@@ -383,7 +383,7 @@ export default function App() {
     setAuthMessage('');
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
-      setAuthError(error.message);
+      setAuthError(describeSupabaseError(error));
       return;
     }
     if (data?.user) {
